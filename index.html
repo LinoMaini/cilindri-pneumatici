@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cilindri Pneumatici - Calcolo dimensionamento e consumi</title>
+<link rel="icon" type="image/svg+xml" href="img/Logo-Pneumax.svg">
+<link rel="icon" type="image/png" href="img/PNEUMAX.jpg">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+
+<div class="print-header" aria-hidden="true">
+  <img class="print-logo" src="img/PNEUMAX.jpg" alt="PNEUMAX">
+  <div class="print-project" id="printProjectName"></div>
+  <div class="print-date" id="printDate"></div>
+</div>
+
+<div class="titlebar">
+  <div class="tb-left">
+    <div id="brandWrap">
+      <picture class="brandPicture">
+        <img id="brandLogo" src="img/PNEUMAX.jpg" alt="PNEUMAX logo">
+      </picture>
+      <div>
+        <h1>Cilindri Pneumatici <span class="sep">/</span> <span class="sub">dimensionamento e consumi</span></h1>
+        <div class="projects">
+          <label>Progetto:</label>
+          <select id="projectSelect" title="Cambia progetto attivo"></select>
+          <button id="btnNewProj"    class="proj-btn" title="Nuovo progetto"    aria-label="Nuovo progetto">+</button>
+          <button id="btnRenameProj" class="proj-btn" title="Rinomina progetto" aria-label="Rinomina progetto">✎</button>
+          <button id="btnDupProj"    class="proj-btn" title="Duplica progetto"  aria-label="Duplica progetto">⎘</button>
+          <button id="btnDelProj"    class="proj-btn" title="Elimina progetto"  aria-label="Elimina progetto">×</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="meta">
+    <span id="savedFlag" class="saved-flag">Salvato</span>
+    <span id="statusBadge" class="status-badge" title="Click per saltare alla prima riga problematica">—</span>
+  </div>
+</div>
+
+<details class="panel card" id="cardParams" open>
+  <summary class="panel-head">
+    <span class="ph-title">Parametri impianto</span>
+    <span class="hint">Le impostazioni si salvano automaticamente nel progetto attivo</span>
+  </summary>
+  <div class="card-body card-body--flush">
+    <div class="params">
+      <div class="field" data-env="hours">
+        <label>Ore lavoro / giorno [h]</label>
+        <input id="hours" class="num" type="number" value="8" min="0" max="24" step="0.5">
+        <span class="field-err" data-err="hours"></span>
+      </div>
+      <div class="field" data-env="se7">
+        <label>Energia spec. @ 7 bar [kWh/Nm³]</label>
+        <input id="se7" class="num" type="number" value="0.114" step="0.001" min="0">
+        <span class="field-err" data-err="se7"></span>
+      </div>
+      <div class="field" data-env="pmin">
+        <label>Pressione min. utile [bar]</label>
+        <input id="pmin" class="num" type="number" value="3" step="0.5" min="0">
+        <span class="field-err" data-err="pmin"></span>
+      </div>
+      <div class="field" data-env="pmax">
+        <label>Pressione max. linea [bar]</label>
+        <input id="pmax" class="num" type="number" value="8" step="0.5" min="0">
+        <span class="field-err" data-err="pmax"></span>
+      </div>
+      <div class="field" data-env="dp">
+        <label>Δp tubazioni [bar]</label>
+        <input id="dp" class="num" type="number" value="0.5" step="0.1" min="0">
+        <span class="field-err" data-err="dp"></span>
+      </div>
+      <div class="field" data-env="days">
+        <label>Giorni lavorativi / anno</label>
+        <input id="days" class="num" type="number" value="250" step="1" min="0" max="365">
+        <span class="field-err" data-err="days"></span>
+      </div>
+      <div class="field" data-env="vmax">
+        <label>Vel. stelo max [m/s]</label>
+        <input id="vmax" class="num" type="number" value="1.5" step="0.1" min="0">
+        <span class="field-err" data-err="vmax"></span>
+      </div>
+      <div class="field" data-env="boreMax">
+        <label>Ø max ottimizzazione [mm]</label>
+        <input id="boreMax" class="num" type="number" value="200" step="1" min="1">
+        <span class="field-err" data-err="boreMax"></span>
+      </div>
+      <div class="field field-wide" data-env="sconto">
+        <label>Sconto sul prezzo cilindro [%]</label>
+        <input id="sconto" class="num" type="number" value="0" step="1" min="0" max="100">
+        <span class="hint-inline">applicato automaticamente al prezzo di listino di ogni cilindro</span>
+        <span class="field-err" data-err="sconto"></span>
+      </div>
+    </div>
+  </div>
+</details>
+
+<section class="panel">
+  <div class="panel-head static-head">
+    <span class="ph-title">Elenco cilindri</span>
+    <span class="hint">Click sulle intestazioni per ordinare · Trascina dal # per riordinare</span>
+  </div>
+
+  <div class="table-tools">
+    <div class="filter-box">
+      <input id="filterInput" type="search" placeholder="Filtra per nome utilizzo" autocomplete="off">
+      <span id="filterCount" class="filter-count" hidden></span>
+    </div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="selection-bar" id="selectionBar" hidden>
+    <span><b id="selCount">0</b> righe selezionate</span>
+    <button class="btn small" id="btnSelDup">Duplica</button>
+    <button class="btn small" id="btnSelExport">Esporta selezione</button>
+    <button class="btn small danger" id="btnSelDel">Elimina</button>
+    <span class="spacer"></span>
+    <button class="btn small ghost" id="btnSelClear">Deseleziona</button>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col" class="col-check"><input type="checkbox" id="selectAll" title="Seleziona tutto" aria-label="Seleziona tutti i cilindri"></th>
+          <th scope="col">#</th>
+          <th scope="col" data-sort="name" style="min-width:160px">Utilizzo<span class="arr"></span></th>
+          <th scope="col" data-sort="bore">Alesaggio<small>Ø mm</small><span class="arr"></span></th>
+          <th scope="col" data-sort="rod">Stelo<small>Ø mm</small><span class="arr"></span></th>
+          <th scope="col" data-sort="act" title="Effetto semplice (aria solo in uscita) o doppio (uscita + rientro)">Effetto<small>tipo</small><span class="arr"></span></th>
+          <th scope="col" data-sort="corsa">Corsa<small>mm</small><span class="arr"></span></th>
+          <th scope="col" data-sort="cpm">Cicli<small>1/min</small><span class="arr"></span></th>
+          <th scope="col" data-sort="p">Pressione<small>bar (rel.)</small><span class="arr"></span></th>
+          <th scope="col" data-sort="kwh">Costo en.<small>€/kWh</small><span class="arr"></span></th>
+          <th scope="col" data-sort="tubeId" title="Diametro interno del tubo tra valvola e cilindro">Tubo Ø int.<small>mm</small><span class="arr"></span></th>
+          <th scope="col" data-sort="tubeLen" title="Lunghezza di ogni tubo valvola → cilindro (le due linee si riempiono e scaricano a ogni ciclo). 0 = non considerare i tubi">Tubo lungh.<small>m</small><span class="arr"></span></th>
+          <th scope="col" data-sort="loadN" title="Spinta che desideri dal cilindro: imposta per calcolare il compressore necessario">Spinta rich.<small>N</small><span class="arr"></span></th>
+          <th scope="col" data-sort="force" class="out-start">Spinta / Trazione<small>N</small><span class="arr"></span></th>
+          <th scope="col" data-sort="pcomp" title="Pressione di linea che il compressore deve fornire per ottenere la spinta richiesta (minima / ottimale)">Compressore<small>bar · min / ott.</small><span class="arr"></span></th>
+          <th scope="col" data-sort="vel">Vel. stelo<small>m/s</small><span class="arr"></span></th>
+          <th scope="col" data-sort="air" title="Aria per ciclo completo: cilindro + tubi valvola → cilindro">Aria/ciclo<small>Nl</small><span class="arr"></span></th>
+          <th scope="col" data-sort="cost">Consumo<small>€ / giorno</small><span class="arr"></span></th>
+          <th scope="col" class="col-hours" title="Calcolata dai parametri impianto: ore lavoro/giorno × giorni lavorativi/anno">Ore utilizzo<small>h / anno</small></th>
+          <th scope="col" data-sort="price">Prezzo<small>€ (netto)</small><span class="arr"></span></th>
+          <th scope="col" class="col-reco" style="min-width:240px">Ottimizzazione</th>
+          <th scope="col" class="col-edit" style="min-width:240px">Edit</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="toolbar in-table">
+    <button class="btn primary" id="btnAdd">+ Aggiungi cilindro</button>
+    <button class="btn" id="btnClear">Svuota</button>
+    <span class="sep-v"></span>
+    <button class="btn icon" id="btnUndo" title="Annulla (Ctrl+Z)" aria-label="Annulla">↶</button>
+    <button class="btn icon" id="btnRedo" title="Ripeti (Ctrl+Shift+Z)" aria-label="Ripeti">↷</button>
+    <span class="spacer"></span>
+    <button class="btn" id="btnImport">Importa CSV</button>
+    <button class="btn" id="btnExport">Esporta CSV</button>
+    <button class="btn" id="btnPrint">Stampa</button>
+    <button class="btn icon" id="btnHelp" title="Scorciatoie tastiera (?)" aria-label="Scorciatoie tastiera">?</button>
+    <button class="btn ghost" id="btnReset">Ripristina default</button>
+    <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+  </div>
+  <div class="legend">
+    <span><span class="sw sw-cur"></span>alesaggio attuale</span>
+    <span><span class="sw sw-best"></span>migliore €/giorno</span>
+    <span><span class="sw sw-bad"></span>fuori limite</span>
+  </div>
+</section>
+
+<details class="panel card issues-panel" id="issuesPanel" open hidden>
+  <summary class="panel-head">
+    <span class="ph-title">Problemi rilevati <span id="issuesCount" class="issues-count"></span></span>
+    <span class="hint">Click su una voce per andare alla cella corrispondente</span>
+  </summary>
+  <ul class="issues-list" id="issuesList"></ul>
+</details>
+
+<div class="card-grid">
+
+  <details class="panel card" id="cardTotals">
+    <summary class="panel-head">
+      <span class="ph-title">Riepilogo consumi e investimento</span>
+      <span class="hint">Totali del progetto attivo</span>
+    </summary>
+    <div class="card-body card-body--flush">
+      <div class="totals">
+        <div class="t"><span>Aria totale / giorno</span><strong id="totAir">—</strong></div>
+        <div class="t"><span>Costo energia / giorno</span><strong id="totCost">—</strong></div>
+        <div class="t"><span>Costo energia / anno</span><strong id="totYear">—</strong></div>
+        <div class="t"><span>Investimento cilindri (netto)</span><strong id="totPrice">—</strong></div>
+        <div class="t save"><span>Risparmio potenziale / anno</span><strong id="totSave">—</strong></div>
+      </div>
+    </div>
+  </details>
+
+  <details class="panel card" id="cardCompressor">
+    <summary class="panel-head">
+      <span class="ph-title">Dimensionamento compressore</span>
+      <span class="hint">Stima preliminare</span>
+    </summary>
+    <div class="card-body compressor">
+      <div class="kpi"><span>Portata d'aria richiesta</span><strong><span id="compFlow">—</span> <span class="u">Nm³/h</span></strong></div>
+      <div class="kpi"><span>Assorbimento medio</span><strong><span id="compKw">—</span> <span class="u">kW</span></strong></div>
+      <div class="kpi"><span>Taglia consigliata (margine 30 %)</span><strong><span id="compKwSafe">—</span> <span class="u">kW</span></strong></div>
+      <p class="note">Calcolato a p max linea: rappresenta il caso peggiore.</p>
+    </div>
+  </details>
+
+  <details class="panel card" id="cardBreakdown">
+    <summary class="panel-head">
+      <span class="ph-title">Distribuzione consumi</span>
+      <span class="hint">Click su una barra per andare alla riga</span>
+    </summary>
+    <div class="card-body breakdown-wrap">
+      <div id="breakdown" class="breakdown"></div>
+    </div>
+  </details>
+
+  <details class="panel card info-card" id="cardFormule">
+    <summary class="panel-head">
+      <span class="ph-title">Formule e ipotesi di calcolo</span>
+      <span class="hint">Metodo di calcolo</span>
+    </summary>
+    <div class="card-body info-body">
+    <p><strong>Area pistone</strong> A = π/4 · Ø² &nbsp;·&nbsp; <strong>differenza area</strong> b = π/4 · (Ø² − Ø<sub>stelo</sub>²), in dm² (Ø in dm).</p>
+    <p><strong>Forza di spinta</strong> = pressione [bar] · area [mm²] · 0,1 → newton. <strong>Forza di tiro</strong> = pressione · (A − A<sub>stelo</sub>) · 0,1. Per la forza reale togliere circa 10–15 %.</p>
+    <p><strong>Aria per ciclo</strong> — doppio effetto (uscita + rientro): <code>(p + 1,013)/1,013 · Corsa[dm] · (A + b)</code>; effetto semplice (sola uscita): <code>(p + 1,013)/1,013 · Corsa[dm] · A</code> → normal-litri (Nl). Al volume si applica un <strong>margine del 5 %</strong> per i volumi morti (testa cilindro e raccordi). Il rapporto di compressione è riferito alla pressione atmosferica (1,013 bar). La corsa si inserisce in mm e viene convertita in dm.</p>
+    <p><strong>Aria dei tubi</strong> = <code>2 · π/4 · Ø<sub>int</sub>²[dm] · L[dm] · (p + 1,013)/1,013</code> → Nl per ciclo: le due linee tra valvola e cilindro si riempiono e si scaricano a ogni ciclo. Ø interni dei tubi standard in poliuretano (est. → int.): 3→2,1 · 4→2,6 · 6→4 · 8→5,7 · 10→7 · 12→8 · 14→9,8 · 16→11 mm (p max esercizio 10 bar). Anche l'aria dei tubi include il margine del 5 %. Lunghezza 0 = tubi non considerati.</p>
+    <p><strong>Velocità media stelo</strong> = 2 · Corsa [m] · cicli/min / 60 → m/s. Sopra il limite configurato servono ammortizzatori dedicati.</p>
+    <p><strong>Energia</strong> = (Nl / 1000) · cicli/giorno · SE(p) · costo [€/kWh]. SE(p) è l'energia specifica per produrre 1 Nm³ d'aria, riferita a circa 0,114 kWh/Nm³ a 7 bar, corretta di <strong>−7 % per ogni bar</strong> sotto i 7.</p>
+    <p><strong>Δp tubazioni</strong>: la forza usa la pressione al cilindro, l'energia usa la pressione al compressore (p + Δp).</p>
+    <p><strong>Ottimizzazione</strong>: a parità di forza di spinta, viene cercato l'alesaggio standard che dà il minor costo €/giorno rispettando p<sub>min</sub> utile, p<sub>max</sub> linea e Ø max. La forza di riferimento è la <strong>spinta richiesta</strong> se indicata, altrimenti la spinta teorica della configurazione attuale.</p>
+    <p><strong>Dimensionamento compressore</strong>: portata [Nm³/h] = aria totale / ore giorno; potenza [kW] = portata · SE(p<sub>max</sub>); taglia consigliata = potenza · 1,30.</p>
+    <p><strong>Spinta richiesta → compressore</strong>: dalla spinta desiderata in N si ricava la pressione minima al cilindro p = F / (area · 0,1). La <strong>pressione di linea minima</strong> aggiunge la Δp tubazioni; quella <strong>ottimale</strong> compensa circa il 12 % di perdite reali (attrito e guarnizioni). Se la minima supera la p max di linea, l'alesaggio è troppo piccolo per quella spinta.</p>
+    <div class="warn"><strong>Attenzione.</strong> Il risparmio si ottiene solo se la pressione ridotta viene applicata <strong>alla sorgente</strong> (set-point compressore o riduttore di ramo). Strozzare un singolo cilindro a valle di una linea ad alta pressione <strong>non</strong> fa risparmiare energia al compressore.</div>
+    </div>
+  </details>
+
+</div>
+
+<dialog id="helpModal" class="modal">
+  <div class="modal-head">
+    <h3>Scorciatoie tastiera</h3>
+    <button class="modal-close" id="btnHelpClose" aria-label="Chiudi">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="sc-group">
+      <div class="sc-group-title">Cilindri</div>
+      <ul class="sc-list">
+        <li><span class="sc-keys"><kbd>N</kbd></span><span class="sc-desc">nuovo cilindro</span></li>
+        <li><span class="sc-keys"><kbd>Ctrl</kbd><kbd>Invio</kbd></span><span class="sc-desc">nuovo cilindro</span></li>
+        <li><span class="sc-keys"><kbd>Ctrl</kbd><kbd>D</kbd></span><span class="sc-desc">duplica la riga corrente</span></li>
+        <li><span class="sc-keys"><kbd>Ctrl</kbd><kbd>Canc</kbd></span><span class="sc-desc">elimina la riga corrente</span></li>
+      </ul>
+    </div>
+    <div class="sc-group">
+      <div class="sc-group-title">Modifiche</div>
+      <ul class="sc-list">
+        <li><span class="sc-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span><span class="sc-desc">annulla</span></li>
+        <li><span class="sc-keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd></span><span class="sc-desc">ripeti</span></li>
+        <li><span class="sc-keys"><kbd>Ctrl</kbd><kbd>Y</kbd></span><span class="sc-desc">ripeti</span></li>
+      </ul>
+    </div>
+    <div class="sc-group">
+      <div class="sc-group-title">Navigazione</div>
+      <ul class="sc-list">
+        <li><span class="sc-keys"><kbd>Ctrl</kbd><kbd>F</kbd></span><span class="sc-desc">vai al filtro</span></li>
+        <li><span class="sc-keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>Invio</kbd></span><span class="sc-desc">muoviti tra le righe nella stessa colonna</span></li>
+        <li><span class="sc-keys"><kbd>?</kbd></span><span class="sc-desc">apri questo pannello</span></li>
+        <li><span class="sc-keys"><kbd>Esc</kbd></span><span class="sc-desc">deseleziona / chiudi il pannello</span></li>
+      </ul>
+    </div>
+  </div>
+</dialog>
+
+<footer class="footbar">© <a href="mailto:mainilino@icloud.com" title="Scrivi a Lino">Lino</a> &amp; <a href="mailto:tommaso.pisani@icloud.com" title="Scrivi a Tommaso">Tommaso</a> 2026</footer>
+
+<script src="js/data.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/validation.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

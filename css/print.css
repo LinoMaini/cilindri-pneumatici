@@ -1,0 +1,74 @@
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+
+  body {
+    background: #fff;
+    color: #000;
+    padding: 0;
+    font-size: 10.5px;
+    display: block;
+  }
+
+  .print-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 0 0 8px;
+    margin-bottom: 8px;
+    border-bottom: 2px solid #000;
+  }
+  .print-logo    { height: 34px; width: auto; justify-self: start; }
+  .print-project { justify-self: center; font-size: 15px; font-weight: 700; letter-spacing: -.01em; text-align: center; }
+  .print-date    { justify-self: end; font-size: 10px; color: #333; }
+
+  .titlebar,
+  .toolbar,
+  .table-tools,
+  .selection-bar,
+  .legend,
+  .saved-flag,
+  .hint,
+  .footbar { display: none !important; }
+
+  .params input {
+    background: #fff !important; border: none !important;
+    box-shadow: none !important; padding: 2px 0 !important;
+  }
+  .params .field.field-wide { background: transparent !important; }
+
+  th.col-check, td.col-check,
+  th.col-reco,  td.reco,
+  th.col-edit,  td.row-actions { display: none !important; }
+
+  .panel {
+    border: 1px solid #000;
+    box-shadow: none;
+    border-radius: 0;
+    margin-bottom: 8px;
+    overflow: visible;
+  }
+  .panel-head { background: #f0f0f0; color: #000; border-bottom: 1px solid #000; }
+
+  .tablewrap { overflow: visible; }
+  table { min-width: 0; width: 100%; }
+  thead th { background: #f0f0f0 !important; color: #000 !important; border: .5px solid #999 !important; }
+  thead th small { color: #333 !important; }
+  tbody td { font-size: 9.5px; padding: 2px 5px; border: .5px solid #ccc; }
+  tbody tr:nth-child(even) { background: #fafafa; }
+  td input, td select {
+    border: none !important; background: transparent !important;
+    box-shadow: none !important; padding: 0 !important; text-align: right;
+    -webkit-appearance: none; appearance: none;
+  }
+  td.idx { background: #fff; }
+
+  .card-grid { display: block; }
+  .card-grid > .panel { margin-bottom: 8px; }
+  details.card:not([open]) { display: none !important; }
+  details.card[open] > summary.panel-head::after,
+  details.card[open] > summary.panel-head .ph-title::before { display: none !important; }
+
+  .totals .t strong, .kpi strong { font-size: 14px; }
+  .bd-bar { background: #444 !important; }
+}
